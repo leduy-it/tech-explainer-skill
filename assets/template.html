@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page title: two to six words</title>
+<meta name="claude:search" content="Two to four plain sentences: what the page explains, what the reader does with it, how it looks (technical explainer with diagrams, tables and a yellow accent), and other names for it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#55554f,#a9a9a3);--con:light-dark(#d8d8d4,#33332f);--line:light-dark(#111111,#ededea);--acc:#ffe600;--accInk:#111111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{padding-top:40px;padding-bottom:28px;display:grid;gap:28px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+@media(max-width:860px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-weight:500;font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 16px}
+h2{font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px}
+h3{font-weight:600;font-size:17px;margin:20px 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:18px}
+/* 2x2 key figures; one .hot cell */
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);align-self:start}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font-size:30px;font-weight:500;line-height:1.1}
+.figs span{color:var(--mute);font-size:14px}
+.figs .hot{background:var(--acc);color:var(--accInk)}.figs .hot span{color:#3a3a00}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--con);z-index:2}
+@media(max-width:900px){nav{position:static}}
+nav .scroll{display:flex;gap:20px;white-space:nowrap;padding:12px 20px;max-width:1240px;margin:0 auto}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;flex:none}nav a:hover{text-decoration:underline}
+section{padding:44px 0;border-bottom:1px solid var(--con)}
+section.band{background:var(--con)}
+figure{margin:18px 0 0}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:80ch}
+/* steps strip: a sequence or a set of gates */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
+.steps div{background:var(--bg);padding:14px 14px 16px}
+.steps b{display:block;font-size:22px;font-weight:500;line-height:1.1;margin-bottom:6px}
+.steps p{font-size:14px;margin:0 0 8px}
+.steps .code{font-size:13px;color:var(--mute)}
+.steps .hot{background:var(--acc);color:var(--accInk)}.steps .hot .code{color:#3a3a00}
+/* proportion bars */
+.bars{display:grid;gap:22px;margin-top:18px}
+.bar h3{margin:0 0 8px}
+.track{display:flex;border:1px solid var(--line);height:56px}
+.seg{display:flex;flex-direction:column;justify-content:center;padding:0 10px;border-right:1px solid var(--line);font-size:13px;line-height:1.25;overflow:hidden;white-space:nowrap}
+.seg:last-child{border-right:0}
+.seg b{font-size:16px;font-weight:600}
+.seg.d{background:var(--bg)}.seg.p{background:var(--con)}.seg.k{background:var(--acc);color:var(--accInk)}
+section.band .seg.p{background:light-dark(#bdbdb8,#4a4a45)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol,ul{padding-left:22px;margin:0 0 12px}li{margin:4px 0;max-width:70ch}
+.tag{display:inline-block;background:var(--acc);color:var(--accInk);padding:0 6px;font-size:13px;font-weight:600}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--con);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--line)}
+section.band td{border-bottom-color:light-dark(#bdbdb8,#4a4a45)}
+td.rec{background:var(--acc);color:var(--accInk)}
+/* role x action matrix */
+.mx td.y,.mx td.n{text-align:center;width:11%;font-size:18px;line-height:1}
+.mx th.r{text-align:center}
+.mx td.y.g{background:var(--acc);color:var(--accInk)}
+.mx tr.grp td{font-weight:600;padding-top:18px;border-bottom:1px solid var(--line)}
+.note{color:var(--mute);font-size:14px}
+/* numbered pins for mock-ups and their notes */
+.pin{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--accInk);font:600 12px/1 "Hanken Grotesk",system-ui,sans-serif;flex:none;vertical-align:middle}
+.shot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start}
+@media(max-width:900px){.shot{grid-template-columns:minmax(0,1fr)}}
+.notes{list-style:none;padding:0;margin:0}
+.notes li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;margin:0 0 12px}
+.mockflag{display:inline-block;font-size:13px;color:var(--mute);margin-bottom:8px}
+/* mock-up frame: product tokens go in a scoped block, see references/components.md */
+.frame{border:1px solid var(--line);background:#f8f9fb;color:#475569;overflow:hidden}
+.frame .urlbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgb(15 23 42/8%);background:#fff;font-size:12px;color:#626f82}
+.frame .urlbar i{width:9px;height:9px;border-radius:50%;background:#d6dae1;display:inline-block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.seg{font-size:11px;padding:0 5px}.seg b{font-size:13px}}
+footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<div>
+<h1>Headline that states the finding or the decision</h1>
+<p class="lead">Lead: the mechanism in two or three sentences. Mark the one key term with <span class="tag">a yellow tag</span>.</p>
+<p>What the reader must do or decide, and what stays unchanged.</p>
+</div>
+<div class="figs" role="list">
+<div role="listitem"><b>Figure</b><span>what it measures, with unit and scope</span></div>
+<div role="listitem"><b>Figure</b><span>what it measures</span></div>
+<div role="listitem" class="hot"><b>Figure</b><span>the one the reader must not miss</span></div>
+<div role="listitem"><b>Figure</b><span>what it measures</span></div>
+</div>
+</div></header>
+
+<nav><div class="scroll">
+<a href="#architecture">Architecture</a><a href="#numbers">Numbers</a><a href="#sequence">Sequence</a><a href="#owners">Who does what</a><a href="#open">Open items</a>
+</div></nav>
+
+<section id="architecture"><div class="wrap">
+<h2>Heading that states the point of the diagram</h2>
+<p>One or two sentences that tell the reader where to look in the drawing.</p>
+<figure>
+<svg viewBox="0 0 1000 300" role="img" aria-label="Same claim as the caption, for screen readers">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="ary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8a400"/></marker>
+</defs>
+<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="13" fill="currentColor" stroke="currentColor">
+<rect x="40" y="110" width="240" height="90" fill="none" stroke-width="1.5"/>
+<text x="56" y="136" stroke="none" font-weight="600">Process box</text>
+<text x="56" y="158" stroke="none">one fact per line</text>
+<line x1="282" y1="155" x2="378" y2="155" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="330" y="146" text-anchor="middle" stroke="none" font-size="12">writes</text>
+<rect x="380" y="110" width="240" height="90" fill="var(--con)" stroke-width="1.5"/>
+<text x="396" y="136" stroke="none" font-weight="600">Store (grey)</text>
+<text x="396" y="158" stroke="none">what it holds</text>
+<line x1="622" y1="155" x2="718" y2="155" stroke="#b8a400" stroke-width="3" marker-end="url(#ary)"/>
+<rect x="630" y="118" width="80" height="22" fill="#ffe600" stroke="none"/>
+<text x="670" y="133" text-anchor="middle" stroke="none" fill="#111" font-size="12" font-weight="600">the change</text>
+<rect x="720" y="110" width="240" height="90" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="736" y="136" stroke="none" font-weight="600">Optional / temporary</text>
+<text x="736" y="158" stroke="none">dashed outline</text>
+</g>
+</svg>
+<figcaption>The caption states the claim and explains any encoding (dashed, yellow) the drawing uses.</figcaption>
+</figure>
+</div></section>
+
+<section id="numbers" class="band"><div class="wrap">
+<h2>Heading that states what the numbers show</h2>
+<div class="bars">
+<div class="bar"><h3>Budget name (total)</h3>
+<div class="track">
+<div class="seg d" style="width:20%"><b>2T</b>part A</div>
+<div class="seg p" style="width:65%"><b>6.5T</b>part B</div>
+<div class="seg k" style="width:15%"><b>1.5T</b>the part that matters</div>
+</div></div>
+</div>
+</div></section>
+
+<section id="sequence"><div class="wrap">
+<h2>Heading that states how the sequence ends</h2>
+<div class="steps" role="list">
+<div role="listitem"><b>1 · Step</b><p>What happens.</p><span class="code">result or error code</span></div>
+<div role="listitem" class="hot"><b>2 · Key step</b><p>The step that decides the outcome.</p><span class="code">result</span></div>
+<div role="listitem"><b>3 · Step</b><p>What happens.</p><span class="code">result</span></div>
+</div>
+</div></section>
+
+<section id="owners" class="band"><div class="wrap">
+<h2>Who does what</h2>
+<div class="cols">
+<div><h3>Team A, required</h3><ol><li><b>Action.</b> Why it matters.</li></ol></div>
+<div><h3>Team B, to build</h3><ol><li><b>Action.</b> Why it matters.</li></ol></div>
+</div>
+</div></section>
+
+<section id="open"><div class="wrap">
+<h2>Open items</h2>
+<ul>
+<li><b>Untested:</b> what was not measured, and why.</li>
+<li><b>Waiting on:</b> who owes what answer.</li>
+</ul>
+</div></section>
+
+<footer><div class="wrap">Sources: commit, date, logs or measurements the page is based on; what is sample data.</div></footer>
+</body>
+</html>

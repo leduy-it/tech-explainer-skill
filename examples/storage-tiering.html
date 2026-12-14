@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Object storage tiering: hot SSD, cold HDD</title>
+<meta name="claude:search" content="Example technical explainer: how object storage keeps hot data on SSD and moves cold data to an HDD tier without changing addresses. Architecture diagram, capacity bars, object lifecycle steps, decisions and owners. Black hairlines with a yellow accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#55554f,#a9a9a3);--con:light-dark(#d8d8d4,#33332f);--line:light-dark(#111111,#ededea);--acc:#ffe600;--accInk:#111111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{padding-top:40px;padding-bottom:28px;display:grid;gap:28px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+@media(max-width:860px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-weight:500;font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 16px}
+h2{font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px}
+h3{font-weight:600;font-size:17px;margin:20px 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:18px}
+/* 2x2 key figures; one .hot cell */
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);align-self:start}
+.figs div{background:var(--bg);padding:14px 16px}
+.figs b{display:block;font-size:30px;font-weight:500;line-height:1.1}
+.figs span{color:var(--mute);font-size:14px}
+.figs .hot{background:var(--acc);color:var(--accInk)}.figs .hot span{color:#3a3a00}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--con);z-index:2}
+@media(max-width:900px){nav{position:static}}
+nav .scroll{display:flex;gap:20px;white-space:nowrap;padding:12px 20px;max-width:1240px;margin:0 auto}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;flex:none}nav a:hover{text-decoration:underline}
+section{padding:44px 0;border-bottom:1px solid var(--con)}
+section.band{background:var(--con)}
+figure{margin:18px 0 0}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:80ch}
+/* steps strip: a sequence or a set of gates */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
+.steps div{background:var(--bg);padding:14px 14px 16px}
+.steps b{display:block;font-size:22px;font-weight:500;line-height:1.1;margin-bottom:6px}
+.steps p{font-size:14px;margin:0 0 8px}
+.steps .code{font-size:13px;color:var(--mute)}
+.steps .hot{background:var(--acc);color:var(--accInk)}.steps .hot .code{color:#3a3a00}
+/* proportion bars */
+.bars{display:grid;gap:22px;margin-top:18px}
+.bar h3{margin:0 0 8px}
+.track{display:flex;border:1px solid var(--line);height:56px}
+.seg{display:flex;flex-direction:column;justify-content:center;padding:0 10px;border-right:1px solid var(--line);font-size:13px;line-height:1.25;overflow:hidden;white-space:nowrap}
+.seg:last-child{border-right:0}
+.seg b{font-size:16px;font-weight:600}
+.seg.d{background:var(--bg)}.seg.p{background:var(--con)}.seg.k{background:var(--acc);color:var(--accInk)}
+section.band .seg.p{background:light-dark(#bdbdb8,#4a4a45)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol,ul{padding-left:22px;margin:0 0 12px}li{margin:4px 0;max-width:70ch}
+.tag{display:inline-block;background:var(--acc);color:var(--accInk);padding:0 6px;font-size:13px;font-weight:600}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--con);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--line)}
+section.band td{border-bottom-color:light-dark(#bdbdb8,#4a4a45)}
+td.rec{background:var(--acc);color:var(--accInk)}
+/* role x action matrix */
+.mx td.y,.mx td.n{text-align:center;width:11%;font-size:18px;line-height:1}
+.mx th.r{text-align:center}
+.mx td.y.g{background:var(--acc);color:var(--accInk)}
+.mx tr.grp td{font-weight:600;padding-top:18px;border-bottom:1px solid var(--line)}
+.note{color:var(--mute);font-size:14px}
+/* numbered pins for mock-ups and their notes */
+.pin{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--accInk);font:600 12px/1 "Hanken Grotesk",system-ui,sans-serif;flex:none;vertical-align:middle}
+.shot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start}
+@media(max-width:900px){.shot{grid-template-columns:minmax(0,1fr)}}
+.notes{list-style:none;padding:0;margin:0}
+.notes li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;margin:0 0 12px}
+.mockflag{display:inline-block;font-size:13px;color:var(--mute);margin-bottom:8px}
+/* mock-up frame: product tokens go in a scoped block, see references/components.md */
+.frame{border:1px solid var(--line);background:#f8f9fb;color:#475569;overflow:hidden}
+.frame .urlbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgb(15 23 42/8%);background:#fff;font-size:12px;color:#626f82}
+.frame .urlbar i{width:9px;height:9px;border-radius:50%;background:#d6dae1;display:inline-block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.seg{font-size:11px;padding:0 5px}.seg b{font-size:13px}}
+footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<div>
+<h1>Hot data stays on SSD, cold data moves to HDD, and no address changes</h1>
+<p class="lead">Each environment keeps one S3 endpoint. The platform marks cold objects with the tag <span class="tag">tier=cold</span>; the object store moves the bytes to the HDD tier by itself. A backup is a separate bucket, not the cold tier.</p>
+<p>Ops sets up the tier and three settings once. The platform builds the part that decides which data is cold.</p>
+</div>
+<div class="figs" role="list">
+<div role="listitem"><b>8T SSD</b><span>Dev 1T · Prod 6.4T · databases 0.6T</span></div>
+<div role="listitem"><b>30T HDD</b><span>Dev 2T · Prod 20T cold tier + 8T backup</span></div>
+<div role="listitem" class="hot"><b>3 settings</b><span>Ops must set before the first cold move</span></div>
+<div role="listitem"><b>0 address changes</b><span>clients keep the same bucket and key</span></div>
+</div>
+</div></header>
+
+<nav><div class="scroll">
+<a href="#architecture">Architecture</a><a href="#capacity">Capacity</a><a href="#lifecycle">Object lifecycle</a><a href="#decisions">Decisions</a><a href="#owners">Who does what</a><a href="#open">Open items</a>
+</div></nav>
+
+<section id="architecture"><div class="wrap">
+<h2>Clients talk to the hot tier only; the cold tier sits behind it</h2>
+<p>Uploads and downloads go straight to the object store with presigned URLs. The application decides what is cold and tags it; the store does the move.</p>
+<figure>
+<svg viewBox="0 0 1000 460" role="img" aria-label="Clients use the app and the hot SSD object store; tagging an object cold moves its bytes to the HDD tier; reads and restores still go through the hot tier; a nightly copy fills a separate backup bucket">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="ary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8a400"/></marker>
+</defs>
+<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="13" fill="currentColor" stroke="currentColor">
+<rect x="390" y="20" width="220" height="48" fill="none" stroke-width="1.5"/>
+<text x="500" y="49" text-anchor="middle" stroke="none" font-weight="600">Clients (browser, CLI)</text>
+<rect x="40" y="110" width="280" height="96" fill="none" stroke-width="1.5"/>
+<text x="56" y="134" stroke="none" font-weight="600">App · API · workers</text>
+<text x="56" y="156" stroke="none">decides hot or cold from real use</text>
+<text x="56" y="178" stroke="none">tags objects in batches</text>
+<rect x="380" y="110" width="280" height="96" fill="var(--con)" stroke-width="1.5"/>
+<text x="396" y="134" stroke="none" font-weight="600">Object store · SSD · hot</text>
+<text x="396" y="156" stroke="none">one S3 endpoint per environment</text>
+<text x="396" y="178" stroke="none">bucket names unchanged</text>
+<rect x="720" y="110" width="240" height="96" fill="none" stroke-width="1.5"/>
+<text x="736" y="134" stroke="none" font-weight="600">Backup bucket · HDD</text>
+<text x="736" y="156" stroke="none">nightly copy + DB dump</text>
+<text x="736" y="178" stroke="none">readable on its own</text>
+<polyline points="440,68 440,88 180,88 180,108" fill="none" stroke-width="1.2" marker-end="url(#ar)"/>
+<text x="310" y="82" text-anchor="middle" stroke="none" font-size="12">API calls</text>
+<line x1="560" y1="68" x2="560" y2="108" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="570" y="92" stroke="none" font-size="12">presigned upload / download</text>
+<line x1="322" y1="158" x2="378" y2="158" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="350" y="150" text-anchor="middle" stroke="none" font-size="12">tags</text>
+<line x1="662" y1="158" x2="718" y2="158" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="690" y="150" text-anchor="middle" stroke="none" font-size="12">copy</text>
+<line x1="470" y1="208" x2="470" y2="318" stroke="#b8a400" stroke-width="3" marker-end="url(#ary)"/>
+<rect x="390" y="248" width="150" height="40" fill="#ffe600" stroke="none"/>
+<text x="400" y="265" stroke="none" fill="#111" font-size="12" font-weight="600">tag tier=cold</text>
+<text x="400" y="281" stroke="none" fill="#111" font-size="12">store moves the bytes</text>
+<line x1="600" y1="318" x2="600" y2="210" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<text x="610" y="268" stroke="none" font-size="12">read or restore</text>
+<rect x="380" y="320" width="280" height="96" fill="none" stroke-width="1.5"/>
+<text x="396" y="344" stroke="none" font-weight="600">Cold tier · HDD</text>
+<text x="396" y="366" stroke="none">random object names inside</text>
+<text x="396" y="388" stroke="none">reached only through the hot tier</text>
+<text x="500" y="446" text-anchor="middle" stroke="none" font-size="12">Addresses never change: the hot tier keeps a small stub and fetches the bytes from HDD when someone reads.</text>
+</g>
+</svg>
+<figcaption>Yellow: the only new hop. Dashed lines are the way back (a slower read, or a restore before a job) and the direct client transfers that need a public host and CORS on the store.</figcaption>
+</figure>
+</div></section>
+
+<section id="capacity" class="band"><div class="wrap">
+<h2>Prod takes most of both tiers; backup is a quarter of the HDD</h2>
+<div class="bars">
+<div class="bar"><h3>SSD 8T (hot)</h3>
+<div class="track">
+<div class="seg d" style="width:12.5%"><b>1T</b>Dev</div>
+<div class="seg p" style="width:80%"><b>6.4T</b>Prod</div>
+<div class="seg k" style="width:7.5%" title="Databases 0.6T"></div>
+</div>
+<p class="note" style="margin-top:6px">Yellow: databases and other volumes, 0.6T.</p></div>
+<div class="bar"><h3>HDD 30T (cold + backup)</h3>
+<div class="track">
+<div class="seg d" style="width:6.7%"><b>2T</b>Dev</div>
+<div class="seg p" style="width:66.6%"><b>20T</b>Prod cold tier</div>
+<div class="seg k" style="width:26.7%"><b>8T</b>Prod backup</div>
+</div></div>
+</div>
+<p class="note" style="margin-top:14px">Sample numbers for illustration.</p>
+</div></section>
+
+<section id="lifecycle"><div class="wrap">
+<h2>An object can go cold and come back without anyone changing a link</h2>
+<div class="steps" role="list">
+<div role="listitem"><b>1 · Upload</b><p>Lands on SSD.</p><span class="code">class STANDARD</span></div>
+<div role="listitem" class="hot"><b>2 · Tag cold</b><p>Platform tags it; the store moves it within seconds.</p><span class="code">class COLDTIER</span></div>
+<div role="listitem"><b>3 · Read</b><p>Still works, only slower.</p><span class="code">GET, presigned, range</span></div>
+<div role="listitem"><b>4 · Restore</b><p>Temporary SSD copy for N days before a job.</p><span class="code">restore_object</span></div>
+<div role="listitem"><b>5 · Delete</b><p>Removes both copies.</p><span class="code">delete_object</span></div>
+</div>
+</div></section>
+
+<section id="decisions" class="band"><div class="wrap">
+<h2>Two decisions to make before turning it on</h2>
+<table class="stack">
+<thead><tr><th>#</th><th>Question</th><th>Recommended</th><th>Alternative</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>What makes an object cold?</td><td class="rec">Real use: no training, evaluation or download of any version that contains it for 60 days.</td><td>Object age rule in the store: simpler, but moves data that is still in use.</td></tr>
+<tr><td>2</td><td>How to stop the SSD filling up?</td><td class="rec">Filesystem quota per volume and an alert at 80%.</td><td>Bucket quota: it also counts bytes already on HDD, so it blocks too early.</td></tr>
+</tbody></table>
+</div></section>
+
+<section id="owners"><div class="wrap">
+<h2>Who does what</h2>
+<div class="cols">
+<div><h3>Ops, required</h3><ol>
+<li><b>Keep bucket names</b> when migrating; stored addresses contain them.</li>
+<li><b>A public HTTPS host and CORS</b> for each store, since clients upload directly.</li>
+<li><b>Stale multipart uploads kept 96 h</b>, so paused uploads can resume.</li></ol></div>
+<div><h3>Platform, to build</h3><ol>
+<li><b>Decide cold</b> from real use, per version.</li>
+<li><b>Tag in batches</b>, resumable.</li>
+<li><b>Restore before a job</b> that reads cold data, and show it on the job page.</li></ol></div>
+</div>
+</div></section>
+
+<section id="open" class="band"><div class="wrap">
+<h2>Open items</h2>
+<ul>
+<li><b>Untested:</b> real HDD speed; both tiers were on NVMe in the test.</li>
+<li><b>Waiting on Ops:</b> are 8T and 30T usable capacity after RAID?</li>
+</ul>
+</div></section>
+
+<footer><div class="wrap">Example page for the tech-explainer-page skill. All numbers are samples.</div></footer>
+</body>
+</html>
