@@ -12,7 +12,7 @@
       "name": "tech-explainer-page",
       "source": "./",
       "description": "One-page technical explainers with hand-drawn inline SVG diagrams in a crisp editorial style.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "documentation",
       "keywords": ["diagram", "svg", "explainer", "architecture"]
     }

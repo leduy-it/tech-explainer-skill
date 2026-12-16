@@ -47,12 +47,18 @@ Components and their markup are in `references/components.md`:
    then fill the sections.
 4. **Draw the diagrams** following `references/diagrams.md`. Read it before the first diagram. It covers the
    coordinate grid, zones, arrows, label placement and the accent hop, which is where most layout bugs come from.
-5. **Check the layout** in a browser:
-   - Open the file and run `scripts/check-layout.js` in the page, through the browser tool's JavaScript runner or
-     the dev-tools console. It reports text that leaves its box or the viewBox, broken pins, and anything wider
-     than the screen.
-   - Screenshot each diagram and each mock-up once.
-   - Fix what it reports, then deliver.
+5. **Check the layout at 390px and 1280px, then look at it yourself.**
+   - With Node 22+ and Chrome or Chromium on the machine, run `node scripts/check-page.mjs page.html --out <dir>`.
+     It opens the page headless at both widths, runs `scripts/check-layout.js`, saves `<name>-390.png` and
+     `<name>-1280.png`, and exits 1 on any issue, so it also works as a CI step. Nothing to install. In a Linux
+     container, set `CHROME_FLAGS=--no-sandbox`; `--dark` checks the dark theme.
+   - Otherwise open the file in the browser tool at each width and run `scripts/check-layout.js` through its
+     JavaScript runner, then screenshot each figure and mock-up.
+   - The report names each problem and how far to move it (box limits, bends, gaps, overflow, yellow text, ids).
+     Fix it, then **look at both screenshots** for what a script cannot see: a figure too small to read on a phone,
+     an accent on the wrong thing, a section that says nothing.
+   - **At most two rounds of fixes.** If something is still wrong after the second, deliver and list it under open
+     items rather than polishing forever.
 6. **Deliver.** If an artifact or page publishing tool is available, publish the file and give the link; otherwise
    save it where the user keeps reports and give the path. Pages start private. Before anything goes public, remove
    internal hostnames, people's names and secrets.
@@ -73,11 +79,18 @@ Components and their markup are in `references/components.md`:
   `light-dark()`, so do not hard-code black or white outside the mock-ups.
 - Yellow marks **one** thing per figure: the hop being changed, the risk, the recommended option. If everything is
   yellow, nothing is.
+- Yellow is a fill, never text or a thin line: `#ffe600` on white is about 1.3:1 contrast. Text on yellow is `#111`;
+  an accent line is `#b8a400` at 3px.
+- Each figure stays within 9 boxes and 12 arrows; split a bigger one into an overview and detail figures.
 - Grey fill (`var(--con)`) marks stores and stateful parts; white boxes are processes; dashed rects are ownership
   zones or optional/temporary things.
 - Mock-ups use the real product's tokens (colours, font, radius), stay light, and are inert: draw buttons as styled
   `<span>`s, not as working controls. Flag each one ("Mock-up · not in the product yet") and mark sample data.
 - Keep the page usable at 360px: tables use `.stack` or sit in `.scroll`, grids use `minmax(0,1fr)`.
+- The page must read without the network: the web font is optional (`--font` falls back to similar grotesques), and
+  nothing else loads from outside the file.
+- The template's print stylesheet hides the nav, keeps the yellow, drops the grey bands and keeps figures and tables
+  whole. Keep new components inside it (`break-inside:avoid` on anything that must not split).
 
 ## Common bugs (seen in real pages)
 
@@ -85,6 +98,12 @@ Components and their markup are in `references/components.md`:
   numbered pins into blocks. Scope mock selectors with `>` (`.fld>span`) or a class.
 - **Thick accent lines get huge arrowheads**, because markers scale with stroke width. Use the small `ary` marker for
   the 3px accent line.
+- **Two figures share a marker id**, so the second figure's arrows use the first figure's marker (or vanish when that
+  SVG is hidden). Prefix every id in a figure with the figure's id: `f2-ar`, `f2-ary`.
+- **A figure is unreadable on a phone**: a 1000-wide SVG at 360px draws 13px text at about 4.5px. The template keeps
+  figures at least 760px wide and lets them scroll sideways below that; the check flags text under 9px.
+- **A line runs through a box's text**, because the line was drawn after the box. Draw arrows first, then boxes
+  (filled), then text.
 - **Labels cross zone borders or other lines.** Move them, or put a `var(--bg)` rect behind the text.
 - **A text line is wider than its box.** Keep box text at 13px. One box line fits about (box width − 32) / 7
   characters; split longer lines or shorten them.
@@ -94,5 +113,7 @@ Components and their markup are in `references/components.md`:
 - `assets/template.html`: the page shell with all CSS, a header, the nav and one of each section type.
 - `references/components.md`: markup for every component, with when to use each.
 - `references/diagrams.md`: how to draw the SVGs (grid, zones, arrows, labels, accent, lifecycle and flow patterns).
-- `scripts/check-layout.js`: browser check for text overflow, broken pins and page width.
+- `scripts/check-layout.js`: in-page check for box and arrow limits, bends, gaps, draw order, text overflow, yellow
+  misuse, figure ids and titles, broken pins and page width; each issue says how far to move things.
+- `scripts/check-page.mjs`: runs that check headless at 390px and 1280px with screenshots; exit code for CI.
 - `examples/storage-tiering.html`: a complete neutral example page to compare against.

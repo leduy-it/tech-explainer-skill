@@ -2,7 +2,7 @@
 
 Draw a diagram when it shows a mechanism the reader would otherwise have to assemble from prose: where data flows,
 which part talks to which, what changes, what state a thing moves through. Each figure makes one claim, stated in
-its `<figcaption>` and repeated in the SVG's `aria-label`.
+its `<figcaption>` and repeated in the SVG's `<title>`.
 
 ## Contents
 
@@ -17,10 +17,18 @@ its `<figcaption>` and repeated in the SVG's `aria-label`.
 
 - `viewBox="0 0 1000 H"`: width 1000 so coordinates are easy to reason about; pick H for the content (300 for one row,
   600 for three layers). CSS scales it to the column.
+- **Budget: at most 9 boxes and 12 arrows per figure.** A figure past that is a wiring chart nobody reads. Split it:
+  an overview figure where each group is one box, then one detail figure per group that matters, with the same names.
+- Give each figure an id (`f1`, `f2`, …) and open it with a `<title>` (the claim) and a `<desc>` (how to read it):
+  `<svg id="f1" viewBox="0 0 1000 300" role="img" aria-labelledby="f1-title f1-desc">`,
+  then `<title id="f1-title">…</title><desc id="f1-desc">…</desc>`.
 - Put everything in one group:
-  `<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="13" fill="currentColor" stroke="currentColor">`.
+  `<g font-family="Hanken Grotesk, Helvetica Neue, Arial, sans-serif" font-size="13" fill="currentColor" stroke="currentColor">`.
+  Helvetica Neue and Arial are similar grotesques, so the figure still reads when the web font cannot load (offline,
+  blocked); the box-width rule below leaves room for the difference.
   Then each `<text>` needs `stroke="none"`, and every colour follows the page theme.
-- Work on a 10px grid. Rows of boxes share `y` and height; columns share `x` and width; gaps are even (40–80px).
+- Work on a 10px grid. Rows of boxes share `y` and height; columns share `x` and width; gaps are even and never under
+  40px (40–80px), so every arrow has room for its label.
   Aligned edges are most of what makes a hand diagram look deliberate.
 - Margins: keep 20px clear on every side of the viewBox.
 
@@ -28,7 +36,7 @@ its `<figcaption>` and repeated in the SVG's `aria-label`.
 
 | Thing | Markup | Meaning |
 | --- | --- | --- |
-| Process, service | `rect` `fill="none"` `stroke-width="1.5"` | does work |
+| Process, service | `rect` `fill="var(--bg)"` `stroke-width="1.5"` | does work |
 | Store, stateful part | `rect` `fill="var(--con)"` | holds data |
 | Zone, ownership boundary | `rect` `fill="none"` `stroke-dasharray="6 4"` + bold 15px label top-left | who owns it |
 | Optional, temporary | `rect` `stroke-dasharray="5 4"` | may not exist |
@@ -40,14 +48,22 @@ Size the box to the lines: height = 24 + 22 × (lines − 1) + 20. A line fits a
 
 ## 3. Arrows and labels
 
-Define the markers once per SVG. Ids must be unique on the page, so a second SVG uses `ar2` and so on.
+Define the markers once per SVG, prefixed with the figure's id. Every id inside a figure carries that prefix, so a
+page with several figures never has two `ar` markers (the browser would draw every arrow with the first one).
 
 ```html
 <defs>
-<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
-<marker id="ary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8a400"/></marker>
+<marker id="f1-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="f1-ary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8a400"/></marker>
 </defs>
 ```
+
+**Wiring rules:**
+
+- **Draw order: arrows, then boxes, then text.** Put every `line`/`polyline` before the first box in the source.
+  Boxes are filled (`var(--bg)` or `var(--con)`), so a line end that runs a little under a box is hidden, and no line
+  ever crosses a box's text.
+- **At most two bends per arrow** (a `polyline` of four points). If a route needs more, move a box instead.
 
 - Start the line 2px outside the source box and end it 2px before the target, so the head touches the edge:
   `x1 = right + 2`, `x2 = left − 2`.
@@ -74,6 +90,9 @@ One element per figure carries the yellow: the hop being added or changed, or th
 
 - Use the line colour `#b8a400`, the small `ary` marker (a 7px marker on a 3px line draws a huge head), and the label
   on a `#ffe600` rect with `#111` text. Those literal colours read on both themes.
+- **Yellow never carries text or a thin line.** `#ffe600` on white has a contrast ratio near 1.3:1, so yellow text or a
+  1px yellow line disappears on a white page and in print. Yellow is only a fill under `#111` text, or the 3px
+  `#b8a400` accent line.
 - A whole box can be the accent (`rect fill="#ffe600" stroke="none"`, text `fill="#111"`) when the thing itself is the
   news: a new step, a risk that is still open.
 
@@ -103,9 +122,9 @@ carries the accent.
 
 ## 6. Checklist before delivering
 
-- Every arrow has a label or an obvious single meaning.
-- No text crosses a line, a zone border or another text. No box line is wider than its box.
-- Exactly one accent per figure, explained in the caption.
-- The caption states the claim, and `aria-label` says the same.
-- Run `scripts/check-layout.js` in the page and fix everything it lists. Then take one screenshot per figure and look
-  at it.
+- At most 9 boxes and 12 arrows; otherwise an overview plus detail figures.
+- Arrows come first in the source, have at most two bends, and every one has a label or an obvious single meaning.
+- Boxes are at least 40px apart. No text crosses a line, a zone border or another text. No box line is wider than its box.
+- Exactly one accent per figure, explained in the caption; no yellow text or thin yellow lines.
+- The figure has an id, a `<title>` that matches the caption's claim and a `<desc>`; inner ids carry the figure's prefix.
+- Run the layout check (SKILL.md, step 5) and fix everything it lists, then look at the screenshots.

@@ -8,10 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#55554f,#a9a9a3);--con:light-dark(#d8d8d4,#33332f);--line:light-dark(#111111,#ededea);--acc:#ffe600;--accInk:#111111}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#55554f,#a9a9a3);--con:light-dark(#d8d8d4,#33332f);--line:light-dark(#111111,#ededea);--acc:#ffe600;--accInk:#111111;
+  /* the web font is optional: offline or blocked, the page falls back to similar grotesques */
+  --font:"Hanken Grotesk","Helvetica Neue",Arial,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}html{scroll-padding-top:72px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 header{border-bottom:1px solid var(--line)}
@@ -34,12 +36,15 @@ nav .scroll{display:flex;gap:20px;white-space:nowrap;padding:12px 20px;max-width
 nav a{color:var(--ink);text-decoration:none;font-size:15px;flex:none}nav a:hover{text-decoration:underline}
 section{padding:44px 0;border-bottom:1px solid var(--con)}
 section.band{background:var(--con)}
-figure{margin:18px 0 0}
+figure{margin:18px 0 0;overflow-x:auto}
 figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+/* a 1000-wide figure narrower than 760px would draw its 13px text under 9px: keep it readable and let it scroll */
+figure svg{min-width:760px}
 figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:80ch}
 /* steps strip: a sequence or a set of gates */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
-.steps div{background:var(--bg);padding:14px 14px 16px}
+/* cells draw their own hairlines, so a short last row leaves blank space, not a black block */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));padding:0 1px 1px 0;margin-top:18px}
+.steps div{background:var(--bg);padding:14px 14px 16px;border:1px solid var(--line);margin:0 -1px -1px 0}
 .steps b{display:block;font-size:22px;font-weight:500;line-height:1.1;margin-bottom:6px}
 .steps p{font-size:14px;margin:0 0 8px}
 .steps .code{font-size:13px;color:var(--mute)}
@@ -69,7 +74,7 @@ td.rec{background:var(--acc);color:var(--accInk)}
 .mx tr.grp td{font-weight:600;padding-top:18px;border-bottom:1px solid var(--line)}
 .note{color:var(--mute);font-size:14px}
 /* numbered pins for mock-ups and their notes */
-.pin{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--accInk);font:600 12px/1 "Hanken Grotesk",system-ui,sans-serif;flex:none;vertical-align:middle}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--accInk);font:600 12px/1 var(--font);flex:none;vertical-align:middle}
 .shot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start}
 @media(max-width:900px){.shot{grid-template-columns:minmax(0,1fr)}}
 .notes{list-style:none;padding:0;margin:0}
@@ -80,6 +85,8 @@ td.rec{background:var(--acc);color:var(--accInk)}
 .frame .urlbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgb(15 23 42/8%);background:#fff;font-size:12px;color:#626f82}
 .frame .urlbar i{width:9px;height:9px;border-radius:50%;background:#d6dae1;display:inline-block}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.seg{font-size:11px;padding:0 5px}.seg b{font-size:13px}}
+/* print: light theme, no nav, yellow kept, figures and tables not split across pages */
+@media print{:root{color-scheme:light}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:11pt}nav{display:none}header .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding-top:0}section{padding:16pt 0}section.band{background:none;border-top:1px solid var(--line)}section.band .seg.p{background:var(--con)}figure,table,tr,.figs,.steps,.bar,.shot{break-inside:avoid}figure svg{min-width:0}figure{overflow:visible}h2,h3{break-after:avoid}.scroll{overflow:visible}a{color:inherit}}
 footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -107,24 +114,29 @@ footer{padding:28px 0 48px;color:var(--mute);font-size:14px}
 <h2>Heading that states the point of the diagram</h2>
 <p>One or two sentences that tell the reader where to look in the drawing.</p>
 <figure>
-<svg viewBox="0 0 1000 300" role="img" aria-label="Same claim as the caption, for screen readers">
+<svg id="f1" viewBox="0 0 1000 300" role="img" aria-labelledby="f1-title f1-desc">
+<title id="f1-title">Same claim as the caption, in one sentence</title>
+<desc id="f1-desc">How to read it: the boxes from left to right and what each arrow carries.</desc>
 <defs>
-<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
-<marker id="ary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8a400"/></marker>
+<marker id="f1-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="f1-ary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8a400"/></marker>
 </defs>
-<g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="13" fill="currentColor" stroke="currentColor">
-<rect x="40" y="110" width="240" height="90" fill="none" stroke-width="1.5"/>
+<g font-family="Hanken Grotesk, Helvetica Neue, Arial, sans-serif" font-size="13" fill="currentColor" stroke="currentColor">
+<!-- 1. arrows first, so the boxes drawn after them cover any line end -->
+<line x1="282" y1="155" x2="378" y2="155" stroke-width="1.5" marker-end="url(#f1-ar)"/>
+<line x1="622" y1="155" x2="718" y2="155" stroke="#b8a400" stroke-width="3" marker-end="url(#f1-ary)"/>
+<!-- 2. boxes: processes fill var(--bg), stores var(--con) -->
+<rect x="40" y="110" width="240" height="90" fill="var(--bg)" stroke-width="1.5"/>
+<rect x="380" y="110" width="240" height="90" fill="var(--con)" stroke-width="1.5"/>
+<rect x="720" y="110" width="240" height="90" fill="var(--bg)" stroke-width="1.5" stroke-dasharray="5 4"/>
+<!-- 3. text and arrow labels last -->
 <text x="56" y="136" stroke="none" font-weight="600">Process box</text>
 <text x="56" y="158" stroke="none">one fact per line</text>
-<line x1="282" y1="155" x2="378" y2="155" stroke-width="1.5" marker-end="url(#ar)"/>
 <text x="330" y="146" text-anchor="middle" stroke="none" font-size="12">writes</text>
-<rect x="380" y="110" width="240" height="90" fill="var(--con)" stroke-width="1.5"/>
 <text x="396" y="136" stroke="none" font-weight="600">Store (grey)</text>
 <text x="396" y="158" stroke="none">what it holds</text>
-<line x1="622" y1="155" x2="718" y2="155" stroke="#b8a400" stroke-width="3" marker-end="url(#ary)"/>
 <rect x="630" y="118" width="80" height="22" fill="#ffe600" stroke="none"/>
 <text x="670" y="133" text-anchor="middle" stroke="none" fill="#111" font-size="12" font-weight="600">the change</text>
-<rect x="720" y="110" width="240" height="90" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text x="736" y="136" stroke="none" font-weight="600">Optional / temporary</text>
 <text x="736" y="158" stroke="none">dashed outline</text>
 </g>

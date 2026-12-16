@@ -19,8 +19,10 @@ cùng một phong cách (nét đen mảnh, một màu vàng nhấn, ô số li�
   matrix, tables that stack on phones, two-column lists, and product mock-ups with numbered pins.
 - **Diagram rules.** A 1000-wide grid; zones, process and store boxes; labelled arrows; one accent hop per figure;
   architecture, lifecycle and decision-flow patterns.
-- **A layout check** (`scripts/check-layout.js`) that runs in the browser and reports text past its box, overlapping
-  labels, broken pins and anything wider than the screen.
+- **A layout check** (`scripts/check-layout.js`) that runs in the page and reports figures over 9 boxes or 12 arrows,
+  routes with more than two bends, boxes closer than 40px, text past its box, yellow text, shared marker ids and
+  anything wider than the screen, each with how far to move it. `scripts/check-page.mjs` runs it headless at 390px
+  and 1280px with screenshots and a CI exit code, using the Chrome already installed (Node 22+, no npm packages).
 
 ## Install
 
@@ -68,6 +70,7 @@ phân quyền như trang storage".
 | `skills/tech-explainer-page/references/components.md` | Markup for every component and when to use it |
 | `skills/tech-explainer-page/references/diagrams.md` | How to draw the SVG diagrams |
 | `skills/tech-explainer-page/scripts/check-layout.js` | Browser layout check |
+| `skills/tech-explainer-page/scripts/check-page.mjs` | Headless check at 390px and 1280px, screenshots, CI exit code |
 | `skills/tech-explainer-page/examples/storage-tiering.html` | A complete example page (sample numbers) |
 
 ## License
