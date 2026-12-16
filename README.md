@@ -24,25 +24,51 @@ cùng một phong cách (nét đen mảnh, một màu vàng nhấn, ô số li�
 
 ## Install
 
-Claude Code (personal skills):
+Claude Code, one command in a terminal (Claude Code 2.1.275 or later):
 
 ```bash
-git clone https://github.com/leduy-it/tech-explainer-skill.git ~/.claude/skills/tech-explainer-page
+claude plugin install tech-explainer-page --marketplace leduy-it/tech-explainer-skill
+```
+
+Or inside a Claude Code session:
+
+```text
+/plugin install tech-explainer-page --marketplace leduy-it/tech-explainer-skill
+```
+
+On older Claude Code, add the marketplace first, then install:
+
+```text
+/plugin marketplace add leduy-it/tech-explainer-skill
+/plugin install tech-explainer-page@leduy-it
+```
+
+Update later with `claude plugin update tech-explainer-page@leduy-it`.
+
+**Claude apps (claude.ai, Desktop):** download `tech-explainer-page.skill` from the
+[latest release](https://github.com/leduy-it/tech-explainer-skill/releases/latest) and upload it where you manage
+skills (Settings → Capabilities).
+
+**Without plugins** (a plain skills folder, or another agent that reads `SKILL.md`):
+
+```bash
+git clone --depth 1 https://github.com/leduy-it/tech-explainer-skill /tmp/tech-explainer-skill && cp -R /tmp/tech-explainer-skill/skills/tech-explainer-page ~/.claude/skills/
 ```
 
 Then ask for a page, for example "explain how our upload path works, with a diagram" or "vẽ diagram cho hệ thống
-phân quyền như trang storage". To update, run `git pull` in that folder.
+phân quyền như trang storage".
 
 ## Files
 
 | Path | What |
 | --- | --- |
-| `SKILL.md` | When to use it, the workflow, writing and style rules, common bugs |
-| `assets/template.html` | Page shell with all CSS and one of each section type |
-| `references/components.md` | Markup for every component and when to use it |
-| `references/diagrams.md` | How to draw the SVG diagrams |
-| `scripts/check-layout.js` | Browser layout check |
-| `examples/storage-tiering.html` | A complete example page (sample numbers) |
+| `.claude-plugin/` | Plugin manifest and the one-plugin marketplace that lists it |
+| `skills/tech-explainer-page/SKILL.md` | When to use it, the workflow, writing and style rules, common bugs |
+| `skills/tech-explainer-page/assets/template.html` | Page shell with all CSS and one of each section type |
+| `skills/tech-explainer-page/references/components.md` | Markup for every component and when to use it |
+| `skills/tech-explainer-page/references/diagrams.md` | How to draw the SVG diagrams |
+| `skills/tech-explainer-page/scripts/check-layout.js` | Browser layout check |
+| `skills/tech-explainer-page/examples/storage-tiering.html` | A complete example page (sample numbers) |
 
 ## License
 

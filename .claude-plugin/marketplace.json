@@ -1,0 +1,20 @@
+{
+  "name": "leduy-it",
+  "owner": {
+    "name": "Duy Le",
+    "url": "https://github.com/leduy-it"
+  },
+  "metadata": {
+    "description": "Claude Code plugins by Duy Le"
+  },
+  "plugins": [
+    {
+      "name": "tech-explainer-page",
+      "source": "./",
+      "description": "One-page technical explainers with hand-drawn inline SVG diagrams in a crisp editorial style.",
+      "version": "1.0.0",
+      "category": "documentation",
+      "keywords": ["diagram", "svg", "explainer", "architecture"]
+    }
+  ]
+}
