@@ -18,7 +18,8 @@ cùng một phong cách (nét đen mảnh, một màu vàng nhấn, ô số li�
 - **Components.** Steps strip, proportion bars, decision table with the recommended option in yellow, role × action
   matrix, tables that stack on phones, two-column lists, and product mock-ups with numbered pins.
 - **Diagram rules.** A 1000-wide grid; zones, process and store boxes; labelled arrows; one accent hop per figure;
-  architecture, lifecycle and decision-flow patterns.
+  architecture, lifecycle and decision-flow patterns. Process figures number their steps, mark every blocker and list
+  what each step waits for.
 - **A layout check** (`scripts/check-layout.js`) that runs in the page and reports figures over 9 boxes or 12 arrows,
   routes with more than two bends, boxes closer than 40px, text past its box, yellow text, shared marker ids and
   anything wider than the screen, each with how far to move it. `scripts/check-page.mjs` runs it headless at 390px

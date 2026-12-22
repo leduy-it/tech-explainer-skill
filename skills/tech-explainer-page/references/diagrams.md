@@ -11,7 +11,8 @@ its `<figcaption>` and repeated in the SVG's `<title>`.
 3. Arrows and labels
 4. The accent hop
 5. Patterns: architecture, lifecycle, decision flow
-6. Checklist
+6. Order and blockers
+7. Checklist
 
 ## 1. Canvas and grid
 
@@ -120,11 +121,59 @@ One element per figure carries the yellow: the hop being added or changed, or th
 **Before and after:** draw the two side by side with the same grid. Only the edge that changes differs, and it
 carries the accent.
 
-## 6. Checklist before delivering
+## 6. Order and blockers
+
+A box-and-arrow figure shows what is connected, not what has to happen first. When the figure is a process (a
+pipeline, a request path, a rollout, a training run), the reader must be able to tell three things without asking:
+**what order the steps run in, which step blocks the next one, and what can run in parallel.** Skip this section for
+figures with no order, such as an ownership map.
+
+**Number the steps.** Put a badge in the top-right corner of each box that does work, centred 18px in from both
+edges. Inputs that only feed a step need no number.
+
+```html
+<circle cx="392" cy="48" r="12" fill="currentColor" stroke="none"/>
+<text x="392" y="52" stroke="none" fill="var(--bg)" font-size="12" font-weight="600" text-anchor="middle">2</text>
+```
+
+- Same number = the steps run in parallel. Along an arrow, the lower number goes first.
+- When parallel branches differ in length, the numbers only order steps within a branch; the bars at the join show
+  what waits for what.
+- A detail figure keeps its parent's number and adds a letter: step 3 opens up into 3a, 3b, 3c.
+- On a yellow box, use `fill="#111"` for the circle and `fill="#fff"` for the number.
+
+**Mark the blockers.** A blocker is a point where the next step cannot start until something is complete: a full batch,
+every parallel branch, a finished stage, an approval. Draw a 5px bar, 24px long, across the arrow, 14px before its
+target. Draw it after the arrows.
+
+```html
+<line x1="474" y1="73" x2="474" y2="97" stroke="currentColor" stroke-width="5"/>
+```
+
+- An arrow without a bar streams: the next step starts on each item as it arrives.
+- Where parallel branches join, put a bar on every arrow into the join.
+- The bar stays in `currentColor`. Use the yellow accent only if one blocker is the point of the figure.
+- Say in the caption what the numbers and the bar mean.
+
+**Follow the figure with an order table**, because "waits for" needs words:
+
+| Step | Waits for | Can run in parallel? |
+| --- | --- | --- |
+| 1. Upload parts | nothing | Yes, parts are independent |
+| 2. Assemble | every part (**blocker**) | No, one per file |
+| 3. Scan, thumbnail | the assembled file | Yes, with each other |
+| 4. Publish | both results of step 3 (**blocker**) | No |
+
+Put the main blocker in the `td.rec` cell. State the wait as a condition the reader can check ("all 8 parts", "stage 1
+finished"), and mark an order you inferred rather than read in the code or docs. If two steps have no required order,
+say so: a made-up order is as wrong as a missing one.
+
+## 7. Checklist before delivering
 
 - At most 9 boxes and 12 arrows; otherwise an overview plus detail figures.
 - Arrows come first in the source, have at most two bends, and every one has a label or an obvious single meaning.
 - Boxes are at least 40px apart. No text crosses a line, a zone border or another text. No box line is wider than its box.
 - Exactly one accent per figure, explained in the caption; no yellow text or thin yellow lines.
+- A process figure has numbered steps, a bar at every blocker and an order table under it; parallel steps share a number.
 - The figure has an id, a `<title>` that matches the caption's claim and a `<desc>`; inner ids carry the figure's prefix.
 - Run the layout check (SKILL.md, step 5) and fix everything it lists, then look at the screenshots.

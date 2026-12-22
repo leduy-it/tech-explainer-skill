@@ -1,6 +1,6 @@
 {
   "name": "tech-explainer-page",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "One-page technical explainers with hand-drawn inline SVG diagrams in a crisp editorial style: architecture, permissions, storage, data flow, rollout plans and UI mock-ups.",
   "author": {
     "name": "Duy Le",

@@ -46,7 +46,8 @@ Components and their markup are in `references/components.md`:
 3. **Copy the template**, set `lang`, the `<title>`, the `claude:search` meta (2–4 plain sentences on what the page is),
    then fill the sections.
 4. **Draw the diagrams** following `references/diagrams.md`. Read it before the first diagram. It covers the
-   coordinate grid, zones, arrows, label placement and the accent hop, which is where most layout bugs come from.
+   coordinate grid, zones, arrows, label placement, the accent hop and step order with blockers. Most layout
+   bugs come from skipping it.
 5. **Check the layout at 390px and 1280px, then look at it yourself.**
    - With Node 22+ and Chrome or Chromium on the machine, run `node scripts/check-page.mjs page.html --out <dir>`.
      It opens the page headless at both widths, runs `scripts/check-layout.js`, saves `<name>-390.png` and
@@ -82,6 +83,9 @@ Components and their markup are in `references/components.md`:
 - Yellow is a fill, never text or a thin line: `#ffe600` on white is about 1.3:1 contrast. Text on yellow is `#111`;
   an accent line is `#b8a400` at 3px.
 - Each figure stays within 9 boxes and 12 arrows; split a bigger one into an overview and detail figures.
+- **A process figure shows order and blockers**: numbered steps (same number = parallel), a thick bar across the arrow
+  wherever the next step must wait for something to complete, and a table of what each step waits for. See
+  `references/diagrams.md`, section 6.
 - Grey fill (`var(--con)`) marks stores and stateful parts; white boxes are processes; dashed rects are ownership
   zones or optional/temporary things.
 - Mock-ups use the real product's tokens (colours, font, radius), stay light, and are inert: draw buttons as styled
